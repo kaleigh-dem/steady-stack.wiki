@@ -1,12 +1,22 @@
 # Validation and Testing
 
-This page explains what repository validation proves, what it does not prove, and which focused commands to use while iterating.
+This page explains the executable feedback loop used by humans and AI agents: what repository validation proves, what it does not prove, and which focused commands to use while iterating.
 
 ## Prerequisites
 
 - Dependencies installed.
 - Docker available for integration and preview work.
 - A valid browser authentication profile when building web production artifacts.
+
+## Validation is the agent feedback loop
+
+Agentic development is reliable only when completion criteria are executable. Use three layers:
+
+1. **Focused feedback** for the project or boundary being changed.
+2. **Affected validation** for dependents discovered by Nx.
+3. **The full repository contract** before review or merge.
+
+A green command is evidence for a specific contract, not proof that the product requirement is correct or that production risk has been approved. Agents should report exactly which commands ran and humans should review the diff and remaining decisions.
 
 ## Full repository contract
 
@@ -79,15 +89,29 @@ These enforce tracked secret patterns, dependency vulnerability policy, and prod
 pnpm delivery:check
 ```
 
-Runs deployment configuration checks and verifies performance budget configuration.
+The delivery contract includes:
 
-### Lint and boundaries
+```bash
+pnpm deploy:config:check
+pnpm release:manifest:check
+pnpm performance:check
+pnpm supply-chain:check
+```
+
+- `deploy:config:check` validates checked-in deployment examples and configuration rules.
+- `release:manifest:check` validates the checked-in release-manifest example against the current schema.
+- `performance:check` validates performance-budget configuration.
+- `supply-chain:check` validates vulnerability-policy and exception definitions.
+
+These commands do not scan a registry or verify a published release. Image scans, signatures, and attestations run in the release workflows.
+
+### Lint and architectural boundaries
 
 ```bash
 pnpm lint
 ```
 
-Includes architectural dependency rules and additional contract duplication restrictions.
+Includes scope, runtime, and project-type dependency rules plus contract-duplication restrictions.
 
 ### Type checking
 
@@ -103,7 +127,7 @@ Runs project typecheck targets through Nx.
 pnpm test
 ```
 
-Includes project tests. Database integration tests own PostgreSQL container lifecycle and may be slower.
+Includes project tests. Database integration tests own their PostgreSQL container lifecycle and may be slower.
 
 ### Production builds
 
@@ -111,11 +135,11 @@ Includes project tests. Database integration tests own PostgreSQL container life
 pnpm build
 ```
 
-Builds all projects. CI supplies `NEXT_PUBLIC_AUTHENTICATION_PROFILE=none` for generic production compilation. Real release images must use the selected production-safe profile.
+Builds all projects. Generic CI supplies a production-safe browser profile for compilation. Release images use the reviewed browser inputs recorded in the release manifest.
 
 ## Validation outside `pnpm check`
 
-The following are important but separate:
+Important separate validation includes:
 
 ```bash
 pnpm template:identity:check
@@ -127,7 +151,7 @@ pnpm performance:load
 pnpm production:check -- <ENVIRONMENT_FILE>
 ```
 
-Do not assume `pnpm check` proves the preview lifecycle, production configuration, identity replacement, external provider reachability, backup readiness, or organizational governance.
+Do not assume `pnpm check` proves the preview lifecycle, exact production configuration, identity replacement, provider reachability, backups, repository governance, image publication, signatures, attestations, or production approval.
 
 ## Focused developer commands
 
@@ -150,6 +174,15 @@ Security integration without cache:
 pnpm nx run api:test --skip-nx-cache
 ```
 
+Delivery and supply-chain tests:
+
+```bash
+pnpm supply-chain:check
+pnpm release:manifest:check
+pnpm nx test delivery --skip-nx-cache
+pnpm delivery:check
+```
+
 Database:
 
 ```bash
@@ -168,33 +201,62 @@ pnpm nx run worker:build
 
 ## E2E and preview validation
 
-CI installs Chromium and runs affected `e2e` targets. The production-shaped preview separately runs deployed image smoke tests and performance scenarios.
+CI installs Chromium and runs affected `e2e` targets. The production-shaped preview separately runs deployed-image smoke tests and performance scenarios.
 
 The release smoke profile checks:
 
-- web home returns 200
-- API liveness returns 200
-- API readiness returns 200
-- API metrics requires authentication
+- web home returns 200;
+- API liveness returns 200;
+- API readiness returns 200;
+- API metrics requires authentication.
 
-The local `live-agent-task` profile additionally checks worker liveness/readiness/metrics and creates an Agent Task that must reach `succeeded`.
+The local `live-agent-task` profile additionally checks worker liveness, readiness, and metrics and creates an Agent Task that must reach `succeeded`.
+
+## CI concurrency and retained failure evidence
+
+> This behavior is being implemented in draft PR #55. Use the exact workflow and artifact names only after they match the merged implementation.
+
+Required workflows cancel an older in-progress run only when a newer commit supersedes it on the same pull request. `main`, scheduled, and manually dispatched runs remain protected from this cancellation rule. A cancelled run is not a passing result; reviewers must verify checks for the exact pull-request head SHA.
+
+After a failure, use the retained artifact that matches the workflow:
+
+- `ci-failure-<run_id>-<run_attempt>` for Playwright evidence and the generated CI release plan;
+- `delivery-failure-<run_id>-<run_attempt>` for preview service logs and performance JSON;
+- `generated-workspace-diagnostics-<run_id>-<run_attempt>` for the generated repository's diagnostic bundle.
+
+Artifacts are retained for 14 days. See [CI Diagnostics](CI-Diagnostics) for the artifact-to-failure lookup, Playwright trace inspection, release-plan review, generated-workspace evidence, and deterministic local fallback commands.
+
+## Image release validation
+
+The image release workflow adds checks that local `pnpm check` cannot reproduce by itself:
+
+- SBOM generation for all three production images;
+- Trivy scans;
+- fail-closed vulnerability-policy evaluation;
+- immutable version publication;
+- registry digest resolution;
+- Cosign keyless signatures;
+- GitHub build-provenance and SPDX attestations;
+- release-manifest creation.
+
+Production promotion then validates the source run, manifest, protected production values, signatures, attestations, and digest-based release plan without rebuilding.
+
+See [Image Supply Chain](Image-Supply-Chain) and [Releases and Upgrades](Releases-and-Upgrades).
 
 ## Performance budgets
 
 Default load settings:
 
-- 30 requests
-- concurrency 5
-- 5-second request timeout
+- 30 requests;
+- concurrency 5;
+- 5-second request timeout.
 
-Budgets:
-
-| Scenario | Maximum P95 | Maximum error rate |
-| --- | ---: | ---: |
-| API liveness | 250 ms | 1% |
-| Worker liveness | 250 ms | 1% |
-| Worker readiness | 500 ms | 1% |
-| Web home | 750 ms | 1% |
+| Scenario         | Maximum P95 | Maximum error rate |
+| ---------------- | ----------: | -----------------: |
+| API liveness     |      250 ms |                 1% |
+| Worker liveness  |      250 ms |                 1% |
+| Worker readiness |      500 ms |                 1% |
+| Web home         |      750 ms |                 1% |
 
 These are release gates for the reference environment, not universal production SLOs.
 
@@ -219,9 +281,12 @@ pnpm template:identity:check
 git status --short
 ```
 
-For delivery-related changes, add:
+For delivery or supply-chain changes, add:
 
 ```bash
+pnpm supply-chain:check
+pnpm release:manifest:check
+pnpm nx test delivery --skip-nx-cache
 pnpm preview:up
 pnpm performance:load
 pnpm preview:down
@@ -229,13 +294,17 @@ pnpm preview:down
 
 ## Related pages
 
+- [Agentic Development Model](Agentic-Development-Model)
 - [Everyday Development](Everyday-Development)
+- [CI Diagnostics](CI-Diagnostics)
+- [Image Supply Chain](Image-Supply-Chain)
 - [Containers and Preview Environments](Containers-and-Preview-Environments)
 - [Troubleshooting](Troubleshooting)
 
 ## Next steps
 
-1. [Containers and Preview Environments](Containers-and-Preview-Environments)
-2. [Production Readiness](Production-Readiness)
+1. [CI Diagnostics](CI-Diagnostics)
+2. [Image Supply Chain](Image-Supply-Chain)
+3. [Production Readiness](Production-Readiness)
 
 [Back to Home](Home)

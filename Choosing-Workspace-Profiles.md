@@ -1,6 +1,6 @@
 # Choosing Workspace Profiles
 
-This page explains every supported initialization choice, its default, compatibility rules, generated effect, and production responsibility.
+This page explains every supported initialization choice, its default, compatibility rules, generated effect, and production responsibility. Agentic development support is part of the baseline repository design and is not controlled by an initialization profile.
 
 ## Prerequisites
 
@@ -40,13 +40,13 @@ The canonical schema is [`tools/workspace-plugin/src/generators/init/schema.json
 
 ## Identity choices
 
-| Option | Required | Default | Effect |
-| --- | --- | --- | --- |
-| positional application slug | yes | none | Lowercase kebab-case identity used throughout generated files. |
-| `--displayName` | no | derived from slug | Human-readable name. |
-| `--packageScope` | yes | none | Lowercase npm scope such as `@acme`; rewrites internal packages and generator commands. |
-| `--repositoryOwner` | yes | none | GitHub user or organization; used for repository attribution and default ownership. |
-| `--codeowners` | no | repository owner | Comma-separated `@user`, `@org/team`, or email owners. |
+| Option                      | Required | Default           | Effect                                                                                  |
+| --------------------------- | -------- | ----------------- | --------------------------------------------------------------------------------------- |
+| positional application slug | yes      | none              | Lowercase kebab-case identity used throughout generated files.                          |
+| `--displayName`             | no       | derived from slug | Human-readable name.                                                                    |
+| `--packageScope`            | yes      | none              | Lowercase npm scope such as `@acme`; rewrites internal packages and generator commands. |
+| `--repositoryOwner`         | yes      | none              | GitHub user or organization; used for repository attribution and default ownership.     |
+| `--codeowners`              | no       | repository owner  | Comma-separated `@user`, `@org/team`, or email owners.                                  |
 
 The generator trims and deduplicates lists. Review `.github/CODEOWNERS` after generation; valid syntax does not prove that the named users or teams have repository access.
 
@@ -72,22 +72,22 @@ Compatibility:
 
 ## Authentication
 
-| Value | Default | Operational now | Adopter-owned production work |
-| --- | --- | --- | --- |
-| `development` | when API selected | Deterministic local token and principal. Rejected in production. | Never deploy this profile. |
-| `none` | when API absent | Browser sends no `Authorization` header. | Explicitly decide which API routes are public; protected routes remain protected. |
-| `oidc` | no | Reference API verifier plus in-memory browser credential adapter. | Provider login, callback, logout, secure-session token endpoint, client configuration, claim mapping, rotation, monitoring. |
-| `session` | no | Same browser credential adapter, using an application-owned server session. | Session implementation, secure cookies, login/logout, renewal endpoint, server-side refresh handling. |
+| Value         | Default           | Operational now                                                             | Adopter-owned production work                                                                                               |
+| ------------- | ----------------- | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `development` | when API selected | Deterministic local token and principal. Rejected in production.            | Never deploy this profile.                                                                                                  |
+| `none`        | when API absent   | Browser sends no `Authorization` header.                                    | Explicitly decide which API routes are public; protected routes remain protected.                                           |
+| `oidc`        | no                | Reference API verifier plus in-memory browser credential adapter.           | Provider login, callback, logout, secure-session token endpoint, client configuration, claim mapping, rotation, monitoring. |
+| `session`     | no                | Same browser credential adapter, using an application-owned server session. | Session implementation, secure cookies, login/logout, renewal endpoint, server-side refresh handling.                       |
 
 Selecting `oidc` or `session` does **not** complete provider integration.
 
 ## Worker transport
 
-| Value | Default | Status |
-| --- | --- | --- |
+| Value      | Default              | Status                                                                                                                     |
+| ---------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | `postgres` | when worker selected | Implemented baseline: transactional outbox polling, leasing, fencing, retries, failed-state inspection, replay, and drain. |
-| `none` | when worker absent | Valid only without the worker. |
-| `redis` | no | Metadata-only future direction. It does not provision Redis, write `REDIS_URL`, or create a runnable adapter. |
+| `none`     | when worker absent   | Valid only without the worker.                                                                                             |
+| `redis`    | no                   | Metadata-only future direction. It does not provision Redis, write `REDIS_URL`, or create a runnable adapter.              |
 
 A custom transport must preserve at-least-once delivery, idempotency, lease or queue ownership, classified retries, quarantine/replay, bounded shutdown, tests, metrics, and operations.
 
@@ -99,25 +99,29 @@ When true, initialization enables local OTLP defaults. Production still requires
 
 ## Deployment profile
 
-| Value | Default | Meaning |
-| --- | --- | --- |
-| `containers` | yes | Supports production image targets and the checked-in preview Compose lifecycle. |
-| `kubernetes` | no | Records the intended target only. No organization-specific manifests, ingress, secrets, policies, autoscaling, or rollout definitions are generated. |
-| `local` | no | Development-only profile, not a production deployment. |
+| Value        | Default | Meaning                                                                                                                                              |
+| ------------ | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `containers` | yes     | Supports production image targets and the checked-in preview Compose lifecycle.                                                                      |
+| `kubernetes` | no      | Records the intended target only. No organization-specific manifests, ingress, secrets, policies, autoscaling, or rollout definitions are generated. |
+| `local`      | no      | Development-only profile, not a production deployment.                                                                                               |
 
 ## Optional AI profile
 
 `--ai=true|false`, default `false`.
 
-`true` records product intent and requires web plus API. The base template adds no model provider, credentials, prompt system, safety controls, evaluation framework, or persistence policy.
+This setting describes the **product being built**, not the development process. Every generated workspace retains the agent-compatible repository controls: `AGENTS.md` guidance, Nx graph and MCP configuration, generators, boundaries, validation, and upgrade tooling.
+
+`true` records product intent to add AI-powered application capabilities and requires web plus API. The base template adds no model provider, credentials, prompt system, safety controls, evaluation framework, or persistence policy. Selecting `false` does not make the repository less suitable for AI coding agents.
+
+See [Agentic Development Model](Agentic-Development-Model) for the development operating model.
 
 ## Ports and database
 
-| Option | Default | Validation |
-| --- | --- | --- |
-| `--webPort` | `3000` | Unique integer 1–65535. |
-| `--apiPort` | `4000` | Unique integer 1–65535. |
-| `--databasePort` | `5432` | Unique integer 1–65535. |
+| Option           | Default           | Validation                                   |
+| ---------------- | ----------------- | -------------------------------------------- |
+| `--webPort`      | `3000`            | Unique integer 1–65535.                      |
+| `--apiPort`      | `4000`            | Unique integer 1–65535.                      |
+| `--databasePort` | `5432`            | Unique integer 1–65535.                      |
 | `--databaseName` | derived from slug | Lowercase letters, numbers, and underscores. |
 
 Initialization rewrites `.env.example`, Compose configuration, health checks, and recorded metadata.
@@ -196,13 +200,15 @@ This records Kubernetes intent but does not generate deployable cluster manifest
 
 ## Related pages
 
+- [Agentic Development Model](Agentic-Development-Model)
 - [Quick Start](Quick-Start)
 - [Authentication and Authorization](Authentication-and-Authorization)
 - [Production Readiness](Production-Readiness)
 
 ## Next steps
 
-1. [Quick Start](Quick-Start)
-2. [Repository Tour](Repository-Tour)
+1. [Agentic Development Model](Agentic-Development-Model)
+2. [Quick Start](Quick-Start)
+3. [Repository Tour](Repository-Tour)
 
 [Back to Home](Home)

@@ -1,6 +1,6 @@
 # Quick Start
 
-This page provides the shortest reliable path from an empty parent directory to a locally running generated workspace. Run commands from the generated workspace root unless a step says otherwise.
+This page provides the shortest reliable path from an empty parent directory to a locally running, agent-ready generated workspace. Run commands from the generated workspace root unless a step says otherwise.
 
 ## Prerequisites
 
@@ -98,7 +98,28 @@ pnpm template:identity:check
 
 Expected result: the identity check exits successfully and reports no unapproved upstream identity.
 
-## 5. Create the local environment file
+## 5. Confirm the agent-facing workspace map
+
+Review the repository-level instructions and project graph before assigning implementation work:
+
+```bash
+cat AGENTS.md
+find apps packages tools -name AGENTS.md -print
+pnpm nx show projects
+pnpm nx show project web
+cat .mcp.json
+```
+
+Expected result:
+
+- the root `AGENTS.md` defines repository-wide rules;
+- nested files identify more specific subsystem rules;
+- Nx lists the selected projects and their targets;
+- `.mcp.json` configures the Nx MCP server as `pnpm nx mcp` for compatible agent clients.
+
+An agent should read the root and closest nested instructions, then inspect the relevant project and graph before editing. See [Agentic Development Model](Agentic-Development-Model).
+
+## 6. Create the local environment file
 
 ```bash
 cp .env.example .env
@@ -115,7 +136,7 @@ The default file configures:
 
 Never commit `.env`.
 
-## 6. Start PostgreSQL
+## 7. Start PostgreSQL
 
 ```bash
 pnpm infra:up
@@ -130,7 +151,7 @@ Inspect startup failures with:
 docker compose logs postgres
 ```
 
-## 7. Apply migrations and development seed data
+## 8. Apply migrations and development seed data
 
 ```bash
 pnpm db:migrate
@@ -140,7 +161,7 @@ pnpm db:status
 
 Expected result: `db:status` prints JSON showing all migrations under `applied` and an empty or expected `pending` list.
 
-## 8. Start the applications
+## 9. Start the applications
 
 ```bash
 pnpm dev
@@ -162,7 +183,7 @@ curl --fail http://localhost:4000/api/health/live
 curl --fail http://localhost:4000/api/health/ready
 ```
 
-## 9. Run repository validation
+## 10. Run repository validation
 
 ```bash
 pnpm check
@@ -172,7 +193,7 @@ git status --short
 
 `pnpm check` validates synchronization, generated contracts, compatibility, formatting, security policy, delivery configuration, performance budgets, linting, type checking, tests, and production builds. The identity check is separate. `git status --short` should be empty after validation.
 
-## 10. Stop services
+## 11. Stop services
 
 Stop the foreground development command with `Ctrl+C`, then run:
 
@@ -239,6 +260,7 @@ Confirm `.env`, service health, and the compiled `NEXT_PUBLIC_API_BASE_URL`. Bro
 
 ## Related pages
 
+- [Agentic Development Model](Agentic-Development-Model)
 - [Choosing Workspace Profiles](Choosing-Workspace-Profiles)
 - [Troubleshooting](Troubleshooting)
 - [Validation and Testing](Validation-and-Testing)

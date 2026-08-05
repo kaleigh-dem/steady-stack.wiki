@@ -1,6 +1,6 @@
 # Everyday Development
 
-This page documents the repository-level commands application developers use during normal work and explains when focused Nx commands are preferable.
+This page documents the repository-level commands humans and AI agents use during normal work, the standard agent iteration loop, and when focused Nx commands are preferable.
 
 ## Prerequisites
 
@@ -13,6 +13,21 @@ This page documents the repository-level commands application developers use dur
 The root scripts encode project selection, dependency ordering, caching, generated outputs, security policy, and delivery checks. Prefer `pnpm` and Nx commands over direct `next`, `nest`, `tsc`, `eslint`, or `vitest` invocation.
 
 Run all commands from the workspace root.
+
+## Standard agent iteration loop
+
+For each scoped task:
+
+1. Read the root and closest nested `AGENTS.md`.
+2. Inspect the target with `pnpm nx show project <PROJECT_NAME>` and the project graph.
+3. Identify the source of truth and use a local generator for repeated structure.
+4. Make the smallest coherent change through public package boundaries.
+5. Run focused type checking, tests, and builds.
+6. Run `pnpm affected` while iterating across dependent projects.
+7. Run `pnpm format` and `pnpm check` before handoff.
+8. Review the diff, generated files, migrations, and remaining human decisions.
+
+See [Agentic Development Model](Agentic-Development-Model) for the complete operating model and approval boundaries.
 
 ## Start local development
 
@@ -200,6 +215,10 @@ docker compose logs postgres
 
 The named PostgreSQL volume is retained. Use the destructive volume-removal procedure in [Database and Data Management](Database-and-Data-Management) only for disposable data.
 
+## Prepare a reviewable agent handoff
+
+Before opening a pull request, an agent should summarize the intended behavior, projects changed, boundaries affected, validation run, and any production or human follow-up. The summary complements the diff; it does not replace review.
+
 ## Prepare a pull request
 
 ```bash
@@ -221,19 +240,20 @@ For generated-workspace application teams, update relevant product documentation
 
 ## Focused iteration guide
 
-| Change | Minimum useful feedback |
-| --- | --- |
-| Web feature | feature test, `web:typecheck`, web build or e2e as appropriate |
-| API controller/security | `api:test --skip-nx-cache`, `api:typecheck`, `api:build` |
-| Domain library | project test, typecheck, affected |
-| Database migration/adapter | `database:test`, `db:migrate`, `db:status` |
-| Worker job | `worker:test`, `worker:typecheck`, `worker:build` |
-| Contract | `contracts:generate`, `contracts:check`, `contracts:compat`, affected |
-| Delivery | `delivery:check`, preview lifecycle |
+| Change                     | Minimum useful feedback                                               |
+| -------------------------- | --------------------------------------------------------------------- |
+| Web feature                | feature test, `web:typecheck`, web build or e2e as appropriate        |
+| API controller/security    | `api:test --skip-nx-cache`, `api:typecheck`, `api:build`              |
+| Domain library             | project test, typecheck, affected                                     |
+| Database migration/adapter | `database:test`, `db:migrate`, `db:status`                            |
+| Worker job                 | `worker:test`, `worker:typecheck`, `worker:build`                     |
+| Contract                   | `contracts:generate`, `contracts:check`, `contracts:compat`, affected |
+| Delivery                   | `delivery:check`, preview lifecycle                                   |
 
 ## Related pages
 
 - [Validation and Testing](Validation-and-Testing)
+- [Agentic Development Model](Agentic-Development-Model)
 - [Code Generation](Code-Generation)
 - [Troubleshooting](Troubleshooting)
 

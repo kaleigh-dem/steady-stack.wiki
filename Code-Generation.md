@@ -1,6 +1,6 @@
 # Code Generation
 
-This page documents the supported local generators and why application teams should use them instead of copying project structures by hand.
+This page documents the local generators that act as the approved structural write API for humans and AI agents, and why application teams should use them instead of copying project structures by hand.
 
 ## Prerequisites
 
@@ -10,7 +10,7 @@ This page documents the supported local generators and why application teams sho
 
 ## Why use local generators
 
-The generators assign Nx tags, package metadata, TypeScript references, public barrels, tests, README files, and nested `AGENTS.md` guidance consistently. They also refuse to overwrite their primary output path. Manual duplication can omit architectural tags, references, tests, or public boundaries and may pass review only to fail later Nx or ESLint checks.
+The generators assign Nx tags, package metadata, TypeScript references, public barrels, tests, README files, and nested `AGENTS.md` guidance consistently. They also refuse to overwrite their primary output path. Manual duplication can omit architectural tags, references, tests, public boundaries, or nested agent guidance and may pass a superficial review only to fail later Nx or ESLint checks. In agent-led projects, extend a generator when a structure will be repeated rather than teaching each agent to copy an example directory.
 
 The root command names are rewritten during initialization, so these commands remain stable:
 
@@ -22,6 +22,17 @@ pnpm generate:contract <NAME>
 ```
 
 Names are trimmed and normalized with Nx naming rules. Empty names fail. Existing primary output paths fail rather than being overwritten.
+
+## Agent expectations after generation
+
+A generator creates an architectural starting point, not finished product behavior. The implementing agent must still:
+
+1. replace placeholders with product-specific behavior;
+2. keep reusable logic in the generated library rather than the application route or bootstrap;
+3. add adapters in the correct infrastructure project;
+4. update contracts and migrations at their sources of truth;
+5. add focused tests and observable verification;
+6. run formatting, affected checks, and the full repository contract.
 
 ## Domain generator
 
@@ -253,17 +264,18 @@ Then:
 
 ## Generator options
 
-| Generator | Options |
-| --- | --- |
-| `domain` | positional `name`; internal `--skipFormat` |
-| `feature` | positional `name`; internal `--skipFormat` |
-| `job` | positional `name`; `--queue` default `default`; internal `--skipFormat` |
-| `contract` | positional `name`; internal `--skipFormat` |
+| Generator  | Options                                                                 |
+| ---------- | ----------------------------------------------------------------------- |
+| `domain`   | positional `name`; internal `--skipFormat`                              |
+| `feature`  | positional `name`; internal `--skipFormat`                              |
+| `job`      | positional `name`; `--queue` default `default`; internal `--skipFormat` |
+| `contract` | positional `name`; internal `--skipFormat`                              |
 
 Do not depend on undocumented options.
 
 ## Related pages
 
+- [Agentic Development Model](Agentic-Development-Model)
 - [Architecture](Architecture)
 - [Everyday Development](Everyday-Development)
 - [Validation and Testing](Validation-and-Testing)

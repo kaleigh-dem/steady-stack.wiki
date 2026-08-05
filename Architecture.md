@@ -1,6 +1,6 @@
 # Architecture
 
-This page explains the system structure in end-user terms, including request flow, data ownership, background delivery, rate limiting, observability, containers, and enforced boundaries.
+This page explains the system structure and the executable guardrails that let humans and AI agents change it safely, including request flow, data ownership, background delivery, rate limiting, observability, containers, and enforced boundaries.
 
 ## Prerequisites
 
@@ -8,7 +8,7 @@ This page explains the system structure in end-user terms, including request flo
 
 ## The problem the platform solves
 
-A full-stack product needs consistent boundaries across browser code, HTTP contracts, domain behavior, persistence, asynchronous work, configuration, validation, and delivery. The repository uses Nx projects as explicit units of ownership and dependency control so these concerns can evolve without collapsing into one application directory.
+A full-stack product built across many agent sessions needs consistent boundaries across browser code, HTTP contracts, domain behavior, persistence, asynchronous work, configuration, validation, and delivery. The repository uses Nx projects as explicit units of ownership and dependency control so a contributor can discover the correct location and invalid changes fail mechanically instead of depending on remembered conventions.
 
 ## Nx monorepo organization
 
@@ -22,6 +22,21 @@ Nx provides:
 - synchronized TypeScript project references
 
 Applications are composition roots. Reusable behavior belongs in libraries.
+
+## Architecture as executable agent guidance
+
+The architecture is intentionally represented in forms an agent can inspect and tools can enforce:
+
+- project tags express scope, runtime, and architectural type;
+- Nx exposes the dependency graph and affected projects;
+- ESLint rejects forbidden dependency directions;
+- TypeScript project references keep project boundaries explicit;
+- public barrels define supported cross-project APIs;
+- generated contracts prevent transport-shape duplication;
+- generators create correctly tagged structures;
+- root and nested `AGENTS.md` files explain local design intent.
+
+Written diagrams explain the model. The executable checks determine whether a proposed change conforms to it.
 
 ```mermaid
 flowchart TB
@@ -162,19 +177,20 @@ Do not weaken a boundary to make one import pass. Move behavior to the correct p
 
 ## Out of the box versus adopter responsibility
 
-| Area | Out of the box | Adopter responsibility |
-| --- | --- | --- |
-| Web/API/worker | Reference applications and composition | Product behavior and scaling |
-| Contracts | Generation and runtime validation | API lifecycle and compatibility decisions |
-| PostgreSQL | Local Compose, migrations, adapters | Managed service, TLS, capacity, backups |
+| Area           | Out of the box                                       | Adopter responsibility                            |
+| -------------- | ---------------------------------------------------- | ------------------------------------------------- |
+| Web/API/worker | Reference applications and composition               | Product behavior and scaling                      |
+| Contracts      | Generation and runtime validation                    | API lifecycle and compatibility decisions         |
+| PostgreSQL     | Local Compose, migrations, adapters                  | Managed service, TLS, capacity, backups           |
 | Authentication | Development verifier, OIDC verifier, browser adapter | Provider login/session integration and operations |
-| Worker | PostgreSQL outbox baseline | Capacity, alerting, business handlers |
-| Rate limits | Memory local, PostgreSQL production adapter | Thresholds and ingress trust |
-| Telemetry | Instrumentation and local collector | Backend, retention, redaction, dashboards |
-| Deployment | Images, preview, release plan | Real platform, ingress, DNS, TLS, rollout |
+| Worker         | PostgreSQL outbox baseline                           | Capacity, alerting, business handlers             |
+| Rate limits    | Memory local, PostgreSQL production adapter          | Thresholds and ingress trust                      |
+| Telemetry      | Instrumentation and local collector                  | Backend, retention, redaction, dashboards         |
+| Deployment     | Images, preview, release plan                        | Real platform, ingress, DNS, TLS, rollout         |
 
 ## Related pages
 
+- [Agentic Development Model](Agentic-Development-Model)
 - [Repository Tour](Repository-Tour)
 - [Authentication and Authorization](Authentication-and-Authorization)
 - [Worker and Background Jobs](Worker-and-Background-Jobs)

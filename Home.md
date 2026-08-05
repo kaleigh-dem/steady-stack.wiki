@@ -1,75 +1,145 @@
-# Nx Fullstack Platform
+# Nx Fullstack Platform: Agentic Web Application Template
 
-Nx Fullstack Platform is a production-minded TypeScript workspace template for application teams that want a Next.js web application, a NestJS API, a PostgreSQL-backed worker, shared contracts, validated configuration, structured generation, and production-shaped delivery checks in one Nx monorepo.
+Nx Fullstack Platform is a production-minded TypeScript web-application template designed to become the foundation for many different products that are built and maintained substantially by AI and coding agents under human ownership.
 
-It is intended for developers creating a new product workspace, application teams making product changes, platform engineers integrating infrastructure, repository administrators configuring GitHub, and operators preparing or supporting a production service.
+The workspace includes a Next.js web application, NestJS API, PostgreSQL-backed worker, shared contracts, validated configuration, deterministic generators, and production-shaped delivery controls in one Nx monorepo. Its defining goal is not simply to provide these technologies together. It is to make the repository legible, constrained, and verifiable enough that an agent can enter with no prior conversation history, find the correct change boundary, create approved structure, receive fast feedback, and produce a reviewable handoff.
 
-> **Important:** A generated workspace that starts locally or passes the preview workflow is **not automatically production-ready**. The adopting team must still own identity-provider integration, production data services, secrets, telemetry, deployment infrastructure, rollback, disaster recovery, and operational support.
+> **Important:** Agentic-compatible development is a repository operating model, not an AI feature in the product. The optional `--ai=true` profile records product intent to add AI capabilities; it is unrelated to whether coding agents can work effectively in the repository.
+
+> **Production warning:** A generated workspace that starts locally, passes validation, or was largely implemented by agents is **not automatically production-ready**. The adopting team must still own identity-provider integration, production data services, secrets, telemetry, deployment infrastructure, risk acceptance, rollback, disaster recovery, and operational support.
+
+## Primary design goal
+
+The template makes the preferred engineering path explicit and executable:
+
+- layered `AGENTS.md` files tell contributors and agents which rules apply near the code;
+- the Nx project graph and project tags expose ownership and dependency direction;
+- `.mcp.json` makes Nx workspace context available to compatible agent clients;
+- local generators create domains, features, jobs, and contracts with approved structure;
+- ESLint, TypeScript, generated-contract checks, and project references enforce boundaries;
+- focused Nx targets and affected commands provide fast iteration;
+- `pnpm check`, preview validation, production gates, and release evidence provide objective completion criteria;
+- versioned template provenance and ownership-aware upgrades support long-lived generated projects.
+
+Read [Agentic Development Model](Agentic-Development-Model) before establishing an agent-led workflow.
 
 ## What the platform includes
+
+### Agent-facing repository controls
+
+- Root and subsystem-specific `AGENTS.md` guidance.
+- Nx project graph, caching, affected commands, architectural tags, and MCP configuration.
+- Deterministic workspace initialization and local structural generators.
+- Stable root commands for formatting, testing, validation, preview, and upgrades.
+- Generated contracts with drift and compatibility checks.
+- Versioned template provenance, migration tooling, and file-ownership policy.
+
+### Application and operational foundation
 
 - A Next.js App Router web application.
 - A NestJS HTTP API with generated runtime contract enforcement.
 - A Node.js worker that consumes a PostgreSQL transactional outbox.
 - Framework-free Agent Task and rate-limit libraries.
-- Shared contracts, generated browser/server types, PostgreSQL migrations, environment validation, and observability.
-- Nx project graph, caching, affected commands, architectural boundary checks, and local generators.
-- Production OCI image builds, a local preview stack, smoke tests, performance budgets, release plans, and production configuration validation.
-- Versioned template releases and downstream upgrade tooling.
+- Shared UI, contracts, PostgreSQL migrations, environment validation, and observability.
+- Production OCI image builds, a local preview stack, smoke tests, performance budgets, SBOMs, vulnerability policy, signatures, attestations, immutable release manifests, and production configuration validation.
 
 ## What it does not include
 
-The template does not provide an organization-specific cloud deployment, Kubernetes manifests, identity-provider login/callback/logout implementation, a production session store, a Redis worker adapter, a model-provider integration, production backups, DNS/TLS, dashboards, alert routing, or incident ownership. Supported profile selections can record some of those directions without implementing them.
+The template does not provide:
+
+- a hosted coding-agent service, an LLM choice, or an autonomous production operator;
+- organization-specific agent credentials or permission policy;
+- an organization-specific cloud deployment or Kubernetes manifests;
+- identity-provider login, callback, and logout implementation;
+- a production session store or Redis worker adapter;
+- a model-provider integration, prompt system, or AI evaluation framework;
+- production backups, DNS/TLS, dashboards, alert routing, or incident ownership.
+
+Supported profiles can record some product or platform directions without implementing them.
 
 ## Start here
 
-1. [Choose workspace profiles](Choosing-Workspace-Profiles) to understand the application, authentication, worker, telemetry, deployment, and optional AI choices.
-2. [Complete the Quick Start](Quick-Start) to create, initialize, run, validate, and stop a local workspace.
-3. [Tour the repository](Repository-Tour) and inspect its Nx project graph.
-4. [Learn everyday development](Everyday-Development) and [code generation](Code-Generation).
-5. Review [Production Readiness](Production-Readiness) before connecting shared or production environments.
+1. [Understand the Agentic Development Model](Agentic-Development-Model), including the standard agent workflow and human approval boundaries.
+2. [Choose workspace profiles](Choosing-Workspace-Profiles) for applications, authentication, worker delivery, telemetry, deployment, and optional product AI intent.
+3. [Complete the Quick Start](Quick-Start) to create, initialize, map, run, and validate a local workspace.
+4. [Tour the repository](Repository-Tour) and inspect its Nx project graph.
+5. [Learn everyday development](Everyday-Development), [code generation](Code-Generation), and [validation](Validation-and-Testing).
+6. Review [Production Readiness](Production-Readiness) before connecting shared or production environments.
+
+## Current roadmap status
+
+Roadmap status is mirrored from the repository's authoritative [`docs/TODO.md`](https://github.com/kaleigh-dem/nx-fullstack-platform/blob/main/docs/TODO.md); the wiki does not maintain an independent task ledger.
+
+Phase 13 progress record, updated August 5, 2026:
+
+- **P13-01 — complete:** image and dependency supply-chain artifacts, reviewed in PR #50.
+- **P13-02 — complete:** immutable digest publication and promotion, merged in PR #52 and hardened in PR #53.
+- **P13-03 — in progress:** CI cancellation, BuildKit cache reuse, and retained failure diagnostics are being implemented in draft PR #55.
+- **P13-04 — planned:** audit Nx cache inputs and affected execution after P13-03 completes.
+
+Do not mark P13-03 complete until its implementation, documentation, and applicable exact-head checks have passed and the pull request has merged.
 
 ## Common tasks
 
-| Task | Page |
-| --- | --- |
-| Create and run a workspace | [Quick Start](Quick-Start) |
-| Select initialization profiles | [Choosing Workspace Profiles](Choosing-Workspace-Profiles) |
-| Understand apps and packages | [Repository Tour](Repository-Tour) |
-| Run lint, tests, builds, and affected checks | [Everyday Development](Everyday-Development) |
-| Generate domains, features, jobs, and contracts | [Code Generation](Code-Generation) |
-| Configure identity | [Authentication and Authorization](Authentication-and-Authorization) |
-| Manage PostgreSQL and migrations | [Database and Data Management](Database-and-Data-Management) |
-| Operate background jobs | [Worker and Background Jobs](Worker-and-Background-Jobs) |
-| Understand `pnpm check` | [Validation and Testing](Validation-and-Testing) |
-| Build and test production-shaped images | [Containers and Preview Environments](Containers-and-Preview-Environments) |
-| Prepare for launch | [Production Readiness](Production-Readiness) |
-| Upgrade a generated repository | [Releases and Upgrades](Releases-and-Upgrades) |
-| Diagnose a failure | [Troubleshooting](Troubleshooting) |
+| Task                                                    | Page                                                                       |
+| ------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Establish an agent-led development workflow             | [Agentic Development Model](Agentic-Development-Model)                     |
+| Create and run a workspace                              | [Quick Start](Quick-Start)                                                 |
+| Select initialization profiles                          | [Choosing Workspace Profiles](Choosing-Workspace-Profiles)                 |
+| Understand apps, packages, and agent instructions       | [Repository Tour](Repository-Tour)                                         |
+| Run focused and affected development commands           | [Everyday Development](Everyday-Development)                               |
+| Generate domains, features, jobs, and contracts         | [Code Generation](Code-Generation)                                         |
+| Understand the executable architecture                  | [Architecture](Architecture)                                               |
+| Configure identity                                      | [Authentication and Authorization](Authentication-and-Authorization)       |
+| Manage PostgreSQL and migrations                        | [Database and Data Management](Database-and-Data-Management)               |
+| Operate background jobs                                 | [Worker and Background Jobs](Worker-and-Background-Jobs)                   |
+| Understand `pnpm check` and agent feedback loops        | [Validation and Testing](Validation-and-Testing)                           |
+| Diagnose retained CI failure evidence                   | [CI Diagnostics](CI-Diagnostics)                                           |
+| Build and test production-shaped images                 | [Containers and Preview Environments](Containers-and-Preview-Environments) |
+| Verify image SBOMs, scans, signatures, and attestations | [Image Supply Chain](Image-Supply-Chain)                                   |
+| Configure repository controls and agent permissions     | [Repository and GitHub Setup](Repository-and-GitHub-Setup)                 |
+| Prepare for launch                                      | [Production Readiness](Production-Readiness)                               |
+| Upgrade a generated repository                          | [Releases and Upgrades](Releases-and-Upgrades)                             |
+| Diagnose a failure                                      | [Troubleshooting](Troubleshooting)                                         |
 
 ## By role
 
 ### Evaluating the template
 
-Read [Architecture](Architecture), [Repository Tour](Repository-Tour), and [Choosing Workspace Profiles](Choosing-Workspace-Profiles).
+Read [Agentic Development Model](Agentic-Development-Model), [Architecture](Architecture), [Repository Tour](Repository-Tour), and [Choosing Workspace Profiles](Choosing-Workspace-Profiles).
 
-### Creating a workspace
+### Creating an agent-led product workspace
 
-Follow [Quick Start](Quick-Start), then complete the repository setup portion of [Production Readiness](Production-Readiness).
+Follow [Quick Start](Quick-Start), customize the root and nested agent guidance for the product, then complete [Repository and GitHub Setup](Repository-and-GitHub-Setup).
 
 ### Developing applications
 
-Use [Everyday Development](Everyday-Development), [Code Generation](Code-Generation), [Validation and Testing](Validation-and-Testing), and the closest `AGENTS.md` file in the repository.
+Use [Everyday Development](Everyday-Development), [Code Generation](Code-Generation), [Validation and Testing](Validation-and-Testing), and the root plus closest nested `AGENTS.md` files.
 
 ### Configuring infrastructure
 
-Use [Authentication and Authorization](Authentication-and-Authorization), [Database and Data Management](Database-and-Data-Management), [Containers and Preview Environments](Containers-and-Preview-Environments), and [Production Readiness](Production-Readiness).
+Use [Authentication and Authorization](Authentication-and-Authorization), [Database and Data Management](Database-and-Data-Management), [Containers and Preview Environments](Containers-and-Preview-Environments), [Image Supply Chain](Image-Supply-Chain), and [Production Readiness](Production-Readiness).
 
 ### Operating production
 
-Use [Worker and Background Jobs](Worker-and-Background-Jobs), [Production Readiness](Production-Readiness), [Releases and Upgrades](Releases-and-Upgrades), and [Troubleshooting](Troubleshooting).
+Use [Worker and Background Jobs](Worker-and-Background-Jobs), [Image Supply Chain](Image-Supply-Chain), [Production Readiness](Production-Readiness), [Releases and Upgrades](Releases-and-Upgrades), and [Troubleshooting](Troubleshooting). Agents may prepare evidence and draft procedures; accountable operators approve and execute production decisions.
 
-## System overview
+## Agent and human operating model
+
+```mermaid
+flowchart LR
+  Intent[Human intent and acceptance criteria] --> Agent[Human or AI implementation agent]
+  Agent --> Context[AGENTS.md + Nx graph + ADRs + contracts]
+  Context --> Change[Generators + scoped code changes]
+  Change --> Feedback[Focused Nx targets + affected checks]
+  Feedback --> Contract[pnpm check + preview + release evidence]
+  Contract --> Review[Human review and approval]
+  Review --> Product[Generated product repository]
+```
+
+The repository supplies the context and guardrails. Agents can explore, generate, implement, test, and prepare evidence. Humans remain responsible for product intent, architecture exceptions, access policy, production risk, and operational approval.
+
+## Application system overview
 
 ```mermaid
 flowchart LR
@@ -95,6 +165,6 @@ The wiki reorganizes end-user guidance from the repository implementation and ma
 
 ## Next steps
 
-1. [Choose Workspace Profiles](Choosing-Workspace-Profiles)
-2. [Quick Start](Quick-Start)
-3. [Repository Tour](Repository-Tour)
+1. [Agentic Development Model](Agentic-Development-Model)
+2. [Choosing Workspace Profiles](Choosing-Workspace-Profiles)
+3. [Quick Start](Quick-Start)

@@ -1,6 +1,6 @@
 # Repository Tour
 
-This page explains where deployable applications, reusable libraries, infrastructure, tooling, and documentation live, and how to use Nx rather than folder browsing alone.
+This page explains how a human or AI agent should navigate the workspace: where deployable applications, reusable libraries, infrastructure, tooling, instructions, and documentation live, and why Nx context is more authoritative than folder browsing alone.
 
 ## Prerequisites
 
@@ -18,28 +18,45 @@ pnpm graph
 
 `pnpm graph` opens the interactive Nx project graph. Use it to inspect direct and transitive dependencies before moving code, changing boundaries, or selecting affected tests.
 
+## Agent-facing control plane
+
+The repository exposes its operating rules through several complementary surfaces:
+
+| Surface                            | Purpose                                                                           |
+| ---------------------------------- | --------------------------------------------------------------------------------- |
+| `AGENTS.md`                        | Repository-wide instructions and subsystem-specific rules.                        |
+| `.mcp.json`                        | Starts the Nx MCP server so compatible agent clients can query workspace context. |
+| `project.json` and Nx graph        | Project ownership, tags, targets, dependencies, and affected analysis.            |
+| `src/index.ts` public entry points | Supported cross-project APIs.                                                     |
+| `docs/adr`                         | Durable reasons for architectural decisions.                                      |
+| Root `package.json` scripts        | Stable, copyable development and validation commands.                             |
+| `workspace.template.json`          | Generated repository identity, profile choices, provenance, and upgrade metadata. |
+| Local generators                   | Approved write paths for repeated architectural structures.                       |
+
+An agent should combine these sources rather than treating any single README, folder tree, or prior conversation as complete context.
+
 ## Deployable applications
 
-| Path | Purpose |
-| --- | --- |
-| `apps/web` | Next.js App Router composition root. Route files should remain thin and compose browser feature packages. |
-| `apps/api` | NestJS HTTP composition root. Controllers translate transport input/output and compose domain, database, security, rate-limit, and observability adapters. |
-| `apps/worker` | Node.js worker composition root. Polls the PostgreSQL outbox, dispatches jobs, exposes operations endpoints, and drains during shutdown. |
+| Path          | Purpose                                                                                                                                                    |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/web`    | Next.js App Router composition root. Route files should remain thin and compose browser feature packages.                                                  |
+| `apps/api`    | NestJS HTTP composition root. Controllers translate transport input/output and compose domain, database, security, rate-limit, and observability adapters. |
+| `apps/worker` | Node.js worker composition root. Polls the PostgreSQL outbox, dispatches jobs, exposes operations endpoints, and drains during shutdown.                   |
 
 Applications can depend on libraries. Applications must not import other applications.
 
 ## Shared and feature libraries
 
-| Path | Purpose |
-| --- | --- |
-| `packages/backend/agent-task` | Framework-free Agent Task domain and application use cases. |
-| `packages/backend/rate-limit` | Framework-free policies and the `RateLimitStore` port. |
-| `packages/web/features/agent-tasks` | Browser-facing Agent Tasks feature, typed client behavior, and accessible UI states. |
-| `packages/ui` | Shared React presentation. |
-| `packages/contracts` | OpenAPI source, generated client/server types, runtime validators, and versioned event contracts. |
-| `packages/database` | PostgreSQL schema, migrations, repositories, outbox delivery, replay, and rate-limit adapters. |
-| `packages/env` | Node-only validated environment configuration. |
-| `packages/observability` | Structured logs, metrics, tracing, and OpenTelemetry setup. |
+| Path                                | Purpose                                                                                           |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `packages/backend/agent-task`       | Framework-free Agent Task domain and application use cases.                                       |
+| `packages/backend/rate-limit`       | Framework-free policies and the `RateLimitStore` port.                                            |
+| `packages/web/features/agent-tasks` | Browser-facing Agent Tasks feature, typed client behavior, and accessible UI states.              |
+| `packages/ui`                       | Shared React presentation.                                                                        |
+| `packages/contracts`                | OpenAPI source, generated client/server types, runtime validators, and versioned event contracts. |
+| `packages/database`                 | PostgreSQL schema, migrations, repositories, outbox delivery, replay, and rate-limit adapters.    |
+| `packages/env`                      | Node-only validated environment configuration.                                                    |
+| `packages/observability`            | Structured logs, metrics, tracing, and OpenTelemetry setup.                                       |
 
 Use package public entry points such as `src/index.ts`; do not deep-import internal files across projects.
 
@@ -57,15 +74,15 @@ Application code should access environment variables through explicit configurat
 
 ## Infrastructure and delivery
 
-| Path | Purpose |
-| --- | --- |
-| `compose.yaml` | Local PostgreSQL and optional OpenTelemetry collector. |
-| `infra/docker` | Production image Dockerfiles. |
-| `infra/deploy/compose.preview.yaml` | Production-shaped local preview stack. |
-| `infra/environments` | Preview and production environment examples. |
-| `infra/otel-collector-config.yaml` | Local OpenTelemetry collector configuration. |
-| `tools/delivery` | Environment validation, preview orchestration, smoke tests, load tests, release plans, and production readiness. |
-| `performance/budgets.json` | Versioned local/CI performance thresholds. |
+| Path                                | Purpose                                                                                                          |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `compose.yaml`                      | Local PostgreSQL and optional OpenTelemetry collector.                                                           |
+| `infra/docker`                      | Production image Dockerfiles.                                                                                    |
+| `infra/deploy/compose.preview.yaml` | Production-shaped local preview stack.                                                                           |
+| `infra/environments`                | Preview and production environment examples.                                                                     |
+| `infra/otel-collector-config.yaml`  | Local OpenTelemetry collector configuration.                                                                     |
+| `tools/delivery`                    | Environment validation, preview orchestration, smoke tests, load tests, release plans, and production readiness. |
+| `performance/budgets.json`          | Versioned local/CI performance thresholds.                                                                       |
 
 ## Workspace tooling
 
@@ -106,6 +123,7 @@ The executable constraints live in [`eslint.config.mjs`](https://github.com/kale
 
 ## Related pages
 
+- [Agentic Development Model](Agentic-Development-Model)
 - [Architecture](Architecture)
 - [Everyday Development](Everyday-Development)
 - [Code Generation](Code-Generation)

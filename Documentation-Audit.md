@@ -10,58 +10,65 @@ This page records the audit scope, information architecture, coverage matrix, ve
 
 The wiki was derived from implementation and maintained repository documents, including:
 
-- root `README.md`, `AGENTS.md`, `package.json`, `nx.json`, `.env.example`, Compose
+- root `README.md`, `AGENTS.md`, `.mcp.json`, `package.json`, `nx.json`, `.env.example`, Compose
 - application and database `project.json` files
 - workspace plugin generator registry, schemas, shared utilities, and implementations
-- GitHub Actions CI, Security, Delivery, Generated workspace, and image release workflows
+- GitHub Actions CI, Security, Delivery, Generated workspace, image release, and digest promotion workflows
 - getting started, initialization, architecture, authentication, rate limiting, database, worker, delivery, production readiness, upgrade, release, validation, runtime, security, and runbook documentation
 - nested `AGENTS.md` files for web, API, worker, contracts, database, Agent Task domain, web feature, and worker job
 - performance budget and smoke-test implementation
+- merged PR #50 image supply-chain implementation and open PR #52 immutable digest-promotion branch
 
-The repository connector could not expose the GitHub wiki Git repository through the ordinary contents API, even after its first page was created. The deliverable therefore provides a complete push-ready wiki tree rather than silently claiming direct publication.
+The repository connector could not expose the hidden GitHub wiki Git repository through the ordinary contents API, even after its first page was created. This reviewed source is therefore maintained under `wiki/` in the main repository and can be synchronized to the wiki Git repository after review. GitHub wiki repositories do not expose the normal pull-request workflow through the connected interface.
 
 ## Final information architecture
 
 1. Home
-2. Quick Start
-3. Choosing Workspace Profiles
-4. Repository Tour
-5. Everyday Development
-6. Code Generation
-7. Architecture
-8. Authentication and Authorization
-9. Database and Data Management
-10. Worker and Background Jobs
-11. Validation and Testing
-12. Containers and Preview Environments
-13. Production Readiness
-14. Releases and Upgrades
-15. Troubleshooting
-16. Documentation Audit
-17. `_Sidebar` and `_Footer`
+2. Agentic Development Model
+3. Quick Start
+4. Choosing Workspace Profiles
+5. Repository Tour
+6. Everyday Development
+7. Code Generation
+8. Architecture
+9. Authentication and Authorization
+10. Database and Data Management
+11. Worker and Background Jobs
+12. Validation and Testing
+13. Containers and Preview Environments
+14. Repository and GitHub Setup
+15. Image Supply Chain
+16. Production Readiness
+17. Releases and Upgrades
+18. Troubleshooting
+19. Documentation Audit
+20. `_Sidebar` and `_Footer`
 
 Naming uses title case for page headings and hyphenated GitHub Wiki filenames. Cross-links use wiki page slugs. Repository file links point at stable `main` paths and explain the file’s role.
 
 ## Coverage matrix
 
-| Requirement/source area | Wiki coverage |
-| --- | --- |
-| Platform description, audience, included/not included | Home |
-| Tool versions and local startup | Quick Start |
-| Initialization options and compatibility | Choosing Workspace Profiles |
-| Apps, packages, infrastructure, tooling, docs | Repository Tour |
-| Common Nx workflows | Everyday Development |
-| Domain/feature/job/contract generators | Code Generation |
-| Monorepo, request/data/worker flows, boundaries | Architecture |
-| Development, none, OIDC, session, claims, outage | Authentication and Authorization |
-| PostgreSQL, migrations, seed, reset, backups | Database and Data Management |
-| Outbox, leasing, retries, replay, metrics, drain | Worker and Background Jobs |
-| `pnpm check`, focused commands, budgets, clean tree | Validation and Testing |
-| Images, preview, smoke, performance, cleanup | Containers and Preview Environments |
-| Governance, secrets, identity, data, operations, evidence | Production Readiness |
-| Release artifacts, provenance, upgrade walkthrough | Releases and Upgrades |
-| Symptom-based diagnostics | Troubleshooting |
-| Audit, discrepancies, verified commands, gaps | Documentation Audit |
+| Requirement/source area                                                   | Wiki coverage                       |
+| ------------------------------------------------------------------------- | ----------------------------------- |
+| Platform description, audience, included/not included                     | Home                                |
+| Agentic development thesis, workflow, guardrails, and approval boundaries | Agentic Development Model           |
+| Tool versions and local startup                                           | Quick Start                         |
+| Initialization options and compatibility                                  | Choosing Workspace Profiles         |
+| Apps, packages, infrastructure, tooling, docs                             | Repository Tour                     |
+| Common Nx workflows                                                       | Everyday Development                |
+| Domain/feature/job/contract generators                                    | Code Generation                     |
+| Monorepo, request/data/worker flows, boundaries                           | Architecture                        |
+| Development, none, OIDC, session, claims, outage                          | Authentication and Authorization    |
+| PostgreSQL, migrations, seed, reset, backups                              | Database and Data Management        |
+| Outbox, leasing, retries, replay, metrics, drain                          | Worker and Background Jobs          |
+| `pnpm check`, focused commands, budgets, clean tree                       | Validation and Testing              |
+| Images, preview, smoke, performance, cleanup                              | Containers and Preview Environments |
+| Repository controls, environments, permissions, retention                 | Repository and GitHub Setup         |
+| SBOMs, Trivy, policy, signatures, attestations, digests                   | Image Supply Chain                  |
+| Governance, secrets, identity, data, operations, evidence                 | Production Readiness                |
+| Release artifacts, provenance, upgrade walkthrough                        | Releases and Upgrades               |
+| Symptom-based diagnostics                                                 | Troubleshooting                     |
+| Audit, discrepancies, verified commands, gaps                             | Documentation Audit                 |
 
 ## Verified commands
 
@@ -84,6 +91,7 @@ pnpm format:check
 pnpm security:secrets
 pnpm security:audit
 pnpm security:licenses
+pnpm supply-chain:check
 pnpm delivery:check
 pnpm deploy:config:check
 pnpm production:check
@@ -94,6 +102,7 @@ pnpm preview:up
 pnpm preview:down
 pnpm preview:smoke
 pnpm release:plan
+pnpm release:manifest:check
 pnpm initialize:workspace
 pnpm template:identity:check
 pnpm generate:domain
@@ -152,6 +161,10 @@ pnpm nx run database:test
 
 ## Discrepancies and important reconciliations
 
+### Agentic compatibility versus optional product AI
+
+Agentic compatibility is a baseline repository property implemented through `AGENTS.md`, Nx graph and MCP context, generators, executable boundaries, validation, and upgrades. The `ai` initialization flag only records product intent to add AI-powered application features. The wiki now states this distinction explicitly.
+
 ### Worker operations port exposure
 
 `docs/worker-operations.md` says the operations port is intended to be internal and not host-published by the baseline deployment. `infra/deploy/compose.preview.yaml` maps `4001:4001` to support local smoke and performance checks. The wiki documents the implementation and warns that production exposure is a deployment decision.
@@ -168,9 +181,9 @@ pnpm preview:smoke
 
 The `preview:up` implementation itself builds images and runs smoke after startup. The wiki explains that the explicit build and smoke commands are useful for isolation/repetition but are redundant in the shortest path.
 
-### Image release is not deployment
+### Image publication, promotion, and deployment are separate
 
-`.github/workflows/release.yml` validates, plans, builds, and optionally pushes images. It has no deployment step. The wiki consistently calls it image release and lists real deployment as adopter-owned.
+The digest-promotion implementation changes the release model from optional mutable-tag publication to one-time image publication plus read-only production promotion. The wiki documents that `Release images` publishes once, `Promote release digests` approves exact digests, and the adopting platform performs deployment. Neither workflow deploys the service.
 
 ### Redis and Kubernetes profile status
 
@@ -180,30 +193,58 @@ Both are valid initialization metadata, but Redis delivery and organization-spec
 
 The repository implements an OIDC API verifier and browser credential adapter. Provider login/callback/logout and the secure server-session credential endpoint remain adopter-owned. The wiki preserves this distinction.
 
+### Artifact retention is bounded
+
+The supply-chain artifact defaults to 30-day retention and the production promotion artifact defaults to 90 days. The wiki identifies longer-term evidence retention as adopter-owned until future P13-06 work is implemented.
+
 ### `pnpm check` scope
 
 `pnpm check` does not run identity validation, telemetry Compose validation, preview lifecycle, production readiness, or a real provider reachability test. Those are documented separately.
 
 ## Existing documentation disposition
 
-| Existing content | Disposition |
-| --- | --- |
-| Root README | Retained as concise repository overview; end-user procedures expanded into wiki. |
-| `docs/getting-started.md` | Merged into Quick Start, Profiles, Production Readiness. |
-| `docs/template-initialization.md` | Merged into Profiles and Releases/Upgrades. |
-| Architecture docs and ADR summaries | Reorganized into Repository Tour and Architecture. |
-| Auth docs | Merged into Authentication and Authorization, with local/production separation. |
-| Database docs | Expanded into task-based database page. |
-| Worker docs | Merged into operations-focused worker page. |
-| Delivery docs | Merged into Containers/Preview and Production Readiness. |
-| Generated project checklist | Reorganized into launch checklist with automated/human distinction. |
-| Template release/upgrade docs | Split by generated-workspace user tasks; maintainer procedures labeled. |
-| Runbooks | Summarized and linked conceptually from Production Readiness and Troubleshooting. |
-| Existing first wiki page | Replaced by the authored Home page in this bundle; its exact initial content could not be retrieved through the available API. |
+| Existing content                    | Disposition                                                                                                        |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Root README                         | Reframed around the agentic-development thesis while retaining concise platform and operating guidance.            |
+| `docs/agentic-development.md`       | Added as the repository-local source for agent workflow, control surfaces, approval boundaries, and anti-patterns. |
+| `docs/getting-started.md`           | Expanded for agent-ready onboarding and merged into Quick Start, Profiles, Production Readiness.                   |
+| `docs/template-initialization.md`   | Merged into Profiles and Releases/Upgrades.                                                                        |
+| Architecture docs and ADR summaries | Reorganized into Repository Tour and Architecture.                                                                 |
+| Auth docs                           | Merged into Authentication and Authorization, with local/production separation.                                    |
+| Database docs                       | Expanded into task-based database page.                                                                            |
+| Worker docs                         | Merged into operations-focused worker page.                                                                        |
+| Delivery docs                       | Merged into Containers/Preview, Image Supply Chain, Repository/GitHub Setup, Releases, and Production Readiness.   |
+| Generated project checklist         | Expanded with agent-readiness governance and reorganized into launch checklist with automated/human distinction.   |
+| Workspace plugin README             | Reframed as the deterministic structural write API for humans and coding agents.                                   |
+| Template release/upgrade docs       | Split by generated-workspace user tasks; maintainer procedures labeled.                                            |
+| Runbooks                            | Summarized and linked conceptually from Production Readiness and Troubleshooting.                                  |
+| Existing first wiki page            | Replaced by the authored Home source; its exact remote content could not be retrieved through the available API.   |
 
 No source documentation should be deleted solely because it is represented in the wiki; repository-local docs remain versioned evidence and implementation-adjacent references.
 
 ## Topics not confidently documentable from implementation
+
+### Organization-specific agent platform and access model
+
+Needed information:
+
+- approved coding-agent products and hosting model
+- repository permission level and branch strategy
+- credential lifetime and secret-broker design
+- allowed external tools and network destinations
+- data-classification restrictions
+- audit-log and session-retention requirements
+- human approval points and emergency revocation owner
+
+### Long-term release-evidence retention
+
+Needed information:
+
+- evidence store and retention duration
+- export automation and access policy
+- legal or regulatory requirements
+- deletion and incident-hold process
+- owner for future P13-06 implementation
 
 ### Provider-specific login/session implementation
 
@@ -269,6 +310,8 @@ Needed information:
 
 The page set provides a direct path to:
 
+- understand the template's agentic-development purpose and approval model
+- configure a safe agent access and repository governance model
 - create and initialize a workspace
 - run it locally
 - make and validate a focused change
@@ -283,6 +326,7 @@ Runtime execution should still be repeated in the generated repository’s CI an
 
 ## Related pages
 
+- [Agentic Development Model](Agentic-Development-Model)
 - [Home](Home)
 - [Production Readiness](Production-Readiness)
 - [Releases and Upgrades](Releases-and-Upgrades)
